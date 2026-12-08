@@ -2,7 +2,7 @@ blueprint:
   name: Different_switches_zigbee2mqtt_ULTIMATE
   description: >-
     Control any switch you want from different brands and models. 
-    Version 0.95 Mod.
+    Version 0.96 Mod. Supports explicit and button-tagged Opple hold events.
   domain: automation
   homeassistant:
     min_version: 2024.12.0
@@ -249,7 +249,7 @@ blueprint:
       default: []
       selector: { action: {} }
     button_1_hold:
-      name: Hue B1 Hold
+      name: Button 1 Hold (Opple / Hue)
       default: []
       selector: { action: {} }
     button_2_press:
@@ -261,7 +261,7 @@ blueprint:
       default: []
       selector: { action: {} }
     button_2_hold:
-      name: Hue B2 Hold
+      name: Button 2 Hold (Opple / Hue)
       default: []
       selector: { action: {} }
     button_3_press:
@@ -273,7 +273,7 @@ blueprint:
       default: []
       selector: { action: {} }
     button_3_hold:
-      name: Hue B3 Hold
+      name: Button 3 Hold (Opple / Hue)
       default: []
       selector: { action: {} }
     button_4_press:
@@ -285,7 +285,15 @@ blueprint:
       default: []
       selector: { action: {} }
     button_4_hold:
-      name: Hue B4 Hold
+      name: Button 4 Hold (Opple / Hue)
+      default: []
+      selector: { action: {} }
+    button_5_hold:
+      name: Opple Button 5 Hold
+      default: []
+      selector: { action: {} }
+    button_6_hold:
+      name: Opple Button 6 Hold
       default: []
       selector: { action: {} }
     dial_rotate_left:
@@ -321,6 +329,7 @@ condition:
 action:
   - variables:
       command: "{{ trigger.to_state.attributes.event_type }}"
+      hold_button: "{{ trigger.to_state.attributes.get('button') }}"
   - choose:
       # --- IKEA / Basic ---
       - conditions: "{{ command == 'on' }}"
@@ -337,6 +346,19 @@ action:
         sequence: !input double
       - conditions: "{{ command == 'triple' }}"
         sequence: !input triple
+      # Zigbee2MQTT can send either button_N_hold, or hold with a button attribute.
+      - conditions: "{{ command == 'button_1_hold' or (command == 'hold' and hold_button == 'button_1') }}"
+        sequence: !input button_1_hold
+      - conditions: "{{ command == 'button_2_hold' or (command == 'hold' and hold_button == 'button_2') }}"
+        sequence: !input button_2_hold
+      - conditions: "{{ command == 'button_3_hold' or (command == 'hold' and hold_button == 'button_3') }}"
+        sequence: !input button_3_hold
+      - conditions: "{{ command == 'button_4_hold' or (command == 'hold' and hold_button == 'button_4') }}"
+        sequence: !input button_4_hold
+      - conditions: "{{ command == 'button_5_hold' or (command == 'hold' and hold_button == 'button_5') }}"
+        sequence: !input button_5_hold
+      - conditions: "{{ command == 'button_6_hold' or (command == 'hold' and hold_button == 'button_6') }}"
+        sequence: !input button_6_hold
       - conditions: "{{ command == 'hold' }}"
         sequence: !input hold
       - conditions: "{{ command == 'release' }}"
